@@ -2,6 +2,32 @@
 
 Every release of this project, built by `make changelog` from Conventional Commits.
 
+## v2026.11.30
+
+### Features
+
+- **appearance**: Let staff choose one of the themes of the site
+- **appearance**: Keep the choices of the theme in the database
+- **appearance**: Let staff choose the theme of the site from the header
+- **appearance**: Sign staff in for the browser tests of the theme
+- **appearance**: Show the choices of the theme in the admin and never rewrite them
+
+### Documentation
+
+- Describe the theme that staff choose in the header and the dropdown without a button
+- Remake existing projects by upgrading or rebuilding them with the template
+- **agents**: Say what a pull request mutates and which mutmut run to trust
+- **agents**: Say how rust test helpers, guard timeouts and held transitive crates work
+
+### Build
+
+- **appearance**: Create the module that keeps the theme of the site
+- **images**: Lock the cargo caches that several rust images build on at once
+
+### CI
+
+- Mutate only the changes of a pull request and everything on a push
+
 ## v2026.11.27
 
 ### Features
