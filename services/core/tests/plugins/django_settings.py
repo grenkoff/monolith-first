@@ -23,8 +23,12 @@ def _password_hashers(settings: LazySettings) -> None:
 
 @pytest.fixture(autouse=True)
 def _auth_backends(settings: LazySettings) -> None:
-    """Deactivates security backend from Axes app."""
-    settings.AUTHENTICATION_BACKENDS = ('django.contrib.auth.backends.ModelBackend',)
+    """Deactivates security backend from Axes app, keeps the other ones."""
+    settings.AUTHENTICATION_BACKENDS = tuple(
+        backend
+        for backend in settings.AUTHENTICATION_BACKENDS
+        if backend != 'axes.backends.AxesBackend'
+    )
 
 
 @pytest.fixture(autouse=True)
