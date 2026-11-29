@@ -870,7 +870,15 @@ are also exercised by `make e2e`. Test-first code reaches far above 80%
 anyway: the floor catches code written without tests, it is not a target.
 
 - Mutation testing: zero surviving mutants in covered code; it is what
-  proves the tests check behaviour, not just run lines.
+  proves the tests check behaviour, not just run lines. A pull request
+  mutates only what it changes (`MUTANTS_BASE=origin/<base>`: the Rust
+  lines of its diff, the Python modules of `core` it touches); a push to
+  `develop` or `production` mutates everything. A survivor that only the
+  full run finds is fixed at once in its own pull request.
+- A module mutated alone is the stricter run: mutmut 3.8 can count a
+  mutant as killed in a full parallel run that survives when its module
+  runs alone (`mutmut run 'server.apps.<module>.*'`). When the two
+  disagree, trust the run of the module and fix the test.
 - Composition roots (`main.rs`, `build.rs`) are excluded in the tool
   configuration, never with a directive.
 
@@ -1265,7 +1273,7 @@ a pull request merges only with every required job green.
 | contracts | `make contracts`: `buf lint`, `buf format`, `buf breaking`; generated code and `docs/patterns.md` up to date |
 | architecture | `make architecture`: import-linter, calls and names of modules, relations between modules, UUIDv7 primary keys, calls to other modules inside transactions, ports and databases in Compose |
 | rust | rustfmt, clippy, tests, coverage (80% overall, 100% in `domain/`), `eo-lint`, cargo-machete, cargo-deny |
-| rust-mutants | cargo-mutants: zero survivors |
+| rust-mutants | cargo-mutants: zero survivors (in a pull request, only in its diff) |
 | core | the wemake-django-template pipeline (ruff, wemake-python-styleguide, mypy, import-linter, pytest, schemathesis, Django checks, migration linters, deptry), pip-audit, vulture, transaction check, coverage (80% overall, 100% in `logic/`), mutmut |
 | core-ty | ty (non-blocking: reported, never fails the pull request) |
 | tooling | `make modes` (shell scripts executable in git), `make comments` (no comments or directives on added lines), `make hooks` (ruff, mypy and pytest for `scripts/` and `tests/browser/`), `make js` (Biome), `make duplicates` (`clones`) |
@@ -1395,7 +1403,7 @@ so local runs match CI.
 | `make rust` | rustfmt, clippy, tests, coverage, `eo-lint`, cargo-machete, cargo-deny |
 | `make core` | the wemake-django-template pipeline for `core` inside Docker |
 | `make ty` | ty for `core` (non-blocking) |
-| `make mutants` | cargo-mutants and mutmut: zero survivors |
+| `make mutants` | cargo-mutants and mutmut: zero survivors; `MUTANTS_BASE=origin/develop` mutates only what the branch changed |
 | `make security` | gitleaks, pip-audit, cargo-deny advisories |
 | `make hooks` | ruff, mypy and pytest for the agent hooks in `scripts/`, ruff and mypy for `tests/browser/` |
 | `make js` | Biome over the web components |
