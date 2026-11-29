@@ -49,6 +49,12 @@ detailed prompt or a file with the brief. In Claude Code:
 the site. It reads
 [`AGENTS.md`](AGENTS.md) (Claude Code through [`CLAUDE.md`](CLAUDE.md)).
 
+A project that already exists is remade from a checkout of this
+template: `/remake ~/projects/my-site` or `/remake owner/my-site`. A
+project made from the template is upgraded to its latest release; any
+other is rebuilt with it, keeping its pages, addresses and data
+([`docs/remake.md`](docs/remake.md)).
+
 ## What is inside
 
 ```
