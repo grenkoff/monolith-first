@@ -549,8 +549,8 @@ COPY contracts ./contracts
 COPY tools ./tools
 COPY services/catalog ./services/catalog
 
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-  --mount=type=cache,target=/src/target \
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+  --mount=type=cache,target=/src/target,sharing=locked \
   cargo build --release --locked -p catalog \
   && cp target/release/catalog /usr/local/bin/catalog
 
