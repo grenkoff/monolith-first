@@ -21,6 +21,12 @@ LOCKED = $(shell grep -A1 '^name = "$(1)"' $(CORE)/poetry.lock | sed -n 's/^vers
 UVX := uvx -q --python $(PYTHON_VERSION)
 PLAYWRIGHT := 1.64.1
 BROWSER_STAFF := browser-staff
+MUTANTS_BASE ?=
+MUTATED_CORE = $(if $(MUTANTS_BASE),$(shell git diff --name-only --diff-filter=d \
+  $(MUTANTS_BASE)...HEAD -- '$(CORE)/server/*.py' '$(CORE)/scripts/*.py' \
+  ':!$(CORE)/server/settings/*' ':!$(CORE)/server/contracts/*' ':!*/migrations/*' \
+  ':!$(CORE)/server/asgi.py' ':!$(CORE)/server/wsgi.py' | \
+  sed -e 's|^$(CORE)/||' -e 's|\.py$$|.*|' -e 's|/|.|g'))
 
 .PHONY: help
 help:
@@ -165,13 +171,18 @@ mutants: mutants-rust mutants-core
 
 .PHONY: mutants-rust
 mutants-rust:
-	cargo mutants --workspace
-	cargo mutants --dir $(NATIVE)
+	cargo mutants --workspace $(if $(MUTANTS_BASE),--in-diff <(git diff $(MUTANTS_BASE)...HEAD))
+	cargo mutants --dir $(NATIVE) \
+	  $(if $(MUTANTS_BASE),--in-diff <(git diff --relative=$(NATIVE) $(MUTANTS_BASE)...HEAD))
 
 .PHONY: mutants-core
 mutants-core: env
-	cd $(CORE) && $(CORE_BUILD) && \
-	  $(CORE_COMPOSE) run --rm web ./docker/django/mutants.sh
+	if [ -n "$(MUTANTS_BASE)" ] && [ -z "$(MUTATED_CORE)" ]; then \
+	  echo 'core: no Python code to mutate since $(MUTANTS_BASE)'; \
+	else \
+	  cd $(CORE) && $(CORE_BUILD) && \
+	  $(CORE_COMPOSE) run --rm -e MUTMUT_MUTANTS='$(MUTATED_CORE)' web ./docker/django/mutants.sh; \
+	fi
 
 .PHONY: core
 core: env
