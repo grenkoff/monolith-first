@@ -848,7 +848,17 @@ Rules:
   run in random order (pytest-randomly), network only to local fakes and
   containers.
 - **Fast**: a unit test finishes in milliseconds; every test has a
-  timeout (pytest-timeout).
+  timeout (pytest-timeout). A guard timeout inside an integration test
+  (waiting for a message, a container, a port) is a few seconds: a
+  mutant that makes the test wait for it must fail fast, or
+  cargo-mutants, which times a test out from the length of the clean
+  run, reports it as TIMEOUT on the slower CI runners.
+- **Rust test helpers**: `unwrap`, `expect` and `panic` are allowed only
+  in what clippy counts as tests, `#[test]` functions and `#[cfg(test)]`
+  modules. A helper function of an integration test crate in `tests/`
+  is not one: it returns a `Result` and the test function unwraps it.
+  `eo-lint` does not read `tests/` folders; their code follows the rules
+  by review.
 - **Test file names** say what is tested, never an Issue number
   (`test_remote.py`, not `test_remote_42.py`).
 - **`services/core/tests/` is a package**: every folder in it has an empty
@@ -1088,6 +1098,12 @@ Updating:
 - A major version is a task like any other: read the changelog, run the
   full checks, fix what changed (a breaking API change may compile and
   still change behaviour; only tests catch it).
+- A transitive Rust crate that breaks the build in a new release (even a
+  patch release) is held at the last working version in `Cargo.lock`
+  with `cargo update -p <crate> --precise <version>`; the pull request
+  says which crate is held, why and what it waits for, and the hold is
+  lifted once a fixed release is out. Dependabot proposes the broken
+  version again meanwhile: leave its pull request open.
 - Python itself: only patch versions arrive from Dependabot; change the
   Docker image, `requires-python` in `pyproject.toml`, `.python-version`
   and `poetry.lock` together. A minor or major Python version is a
