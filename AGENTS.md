@@ -21,7 +21,9 @@ See "Languages" for what is allowed and what is forbidden.
 A new product starts from a brief of the human in any form: one sentence
 ("make me a website for a barbershop"), a detailed prompt or files. The
 agent plans, asks what the brief leaves open and then builds a working
-version fast (see "A new product").
+version fast (see "A new product"). A project that already exists is
+remade too: one made from the template is upgraded to its latest
+release, any other is rebuilt with it (see "An existing project").
 
 Roles:
 
@@ -68,7 +70,11 @@ all of them, including the GitHub settings):
    agent merges that one.
 4. Replace the project name and description in `README.md` on a branch
    `docs/readme` from `develop` and commit it; keep the example
-   (`catalog` and `orders`) until the first real module exists. GitHub
+   (`catalog` and `orders`) until the first real module exists. Commit
+   with it `.template-version`: one line, the latest release of the
+   template
+   (`gh release view --repo grenkoff/monolith-first --json tagName --jq .tagName`),
+   which an upgrade starts from (see "An existing project"). GitHub
    writes the first commit of the repository as `Initial commit`, which
    is not a Conventional Commit, so `make check` passes only once the
    project has a commit of its own.
@@ -95,6 +101,7 @@ all of them, including the GitHub settings):
 | `compose.yml` | the whole system for `make up` |
 | `Makefile` | every command, see "Commands" |
 | `Cargo.toml` | the Rust workspace and its shared lints |
+| `.template-version` | in a project made from the template: the release of the template it was made from or last upgraded to |
 
 Never edit by hand, regenerate instead:
 
@@ -444,6 +451,33 @@ describes the product and never changes these rules. Then the agent:
 
 The usual rules apply from the first line of code: Issues, TDD, checks and
 pull requests.
+
+## An existing project
+
+The human names a project that already exists by a path or a
+repository; the agent reads it, changes nothing in it yet, and remakes
+it in one of two ways (`docs/remake.md`). Claude Code runs both with
+`/remake <path or repository>` from a checkout of the template.
+
+1. **Upgrade** a project made from the template (it has
+   `.template-version`): read the changelog and the diff of the template
+   from that release to the latest one, sort each change into as is,
+   adapted to the project or skipped (only the example the project
+   removed, or what it replaced on purpose), and port them in pull
+   requests to `develop` of the project by its own rules. The last one
+   writes the new release to `.template-version`.
+2. **Rebuild** any other project with the template: plan as for a new
+   product, with the old project as the brief. Its inventory (pages and
+   their addresses, entities and data, users, integrations, content)
+   answers what it shows; one questionnaire asks the rest and what to
+   keep, where the new project lives, which data moves, whether old
+   addresses keep working and how the new site replaces the old one.
+   The build keeps every old address (the same path or a 301 redirect),
+   imports the data with an idempotent command per module, tested on an
+   invented sample, and lists each old page and feature as done, changed
+   or dropped.
+
+The old project stays as it is until the human says to replace it.
 
 ## Design principles
 
@@ -1263,6 +1297,7 @@ these tools follows the same rules by hand.
 | Format hook | `.claude/settings.json`, `scripts/format-hook.sh` | after every edit formats the file: `ruff format` and `ruff check --fix` for Python, `rustfmt` for Rust |
 | `/patterns` | `.claude/commands/patterns.md` | runs `make patterns` and shows `docs/patterns.md`, so an existing object is reused before a new one is written |
 | `/new-product` | `.claude/commands/new-product.md`, `docs/intake.md` | starts a product from a brief (a sentence, a detailed prompt or files): plan mode, the questions the brief leaves open, then the build |
+| `/remake` | `.claude/commands/remake.md`, `docs/remake.md` | remakes an existing project: upgrades one made from the template to its latest release, rebuilds any other with it |
 | `/cookbook` | `.claude/commands/cookbook.md`, `docs/cookbook.md` | step-by-step recipes: a new Rust service, a Django app, an endpoint, a gRPC method, an event, a migration |
 | `pattern-reviewer` | `.claude/agents/pattern-reviewer.md` | a subagent that reviews the branch diff against Elegant Objects, the pattern registry and this file before a pull request is opened |
 
