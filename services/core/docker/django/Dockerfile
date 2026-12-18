@@ -1,7 +1,7 @@
 # This Dockerfile uses multi-stage build to customize DEV and PROD images:
 # https://docs.docker.com/develop/develop-images/multistage-build/
 
-FROM python:3.14.10-slim-bookworm AS native_build
+FROM python:3.14.11-slim-bookworm AS native_build
 
 ENV RUSTUP_HOME=/usr/local/rustup \
   CARGO_HOME=/usr/local/cargo \
@@ -22,7 +22,7 @@ COPY ./native /native
 RUN maturin build --release --locked \
   --manifest-path /native/Cargo.toml --out /wheels
 
-FROM python:3.14.10-slim-bookworm AS development_build
+FROM python:3.14.11-slim-bookworm AS development_build
 
 LABEL maintainer="example.com"
 LABEL vendor="example.com"
